@@ -1,4 +1,4 @@
-# Trip Planner (Wandr) — README
+# AI-TRIP-PLANNER
 
 This README is generated from `app.py` and documents the app's purpose, endpoints, setup, and usage based only on that file.
 
@@ -77,4 +77,3 @@ curl -X POST http://127.0.0.1:5000/api/save-trip \
 
 ---
 Generated from `app.py` on request.
-# AI-TRIP-PLANNER
