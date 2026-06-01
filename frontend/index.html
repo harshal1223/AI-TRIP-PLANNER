@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Wandr — AI Trip Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" onerror="this.onerror=null;this.href='css/style.css';"/>
+</head>
+<body>
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-top">
+    <div class="brand">
+      <span class="brand-icon">✦</span>
+      <span class="brand-name">Wandr</span>
+    </div>
+    <button class="new-chat-btn" onclick="newChat()">
+      <span>+</span> New Trip
+    </button>
+  </div>
+
+  <div class="sidebar-section">
+    <span class="section-label">Saved Trips</span>
+    <div id="savedTripsList" class="trips-list">
+      <div class="empty-trips">No saved trips yet</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <span class="section-label">Quick Start</span>
+    <div class="quick-starts">
+      <button class="qs-btn" onclick="quickStart('Plan a 5-day trip to Goa for 2 people in December with ₹30,000 budget')">🏖️ Goa Beach Trip</button>
+      <button class="qs-btn" onclick="quickStart('Plan a 7-day Rajasthan heritage tour for a couple with mid-range budget')">🏰 Rajasthan Heritage</button>
+      <button class="qs-btn" onclick="quickStart('Plan a 4-day trekking trip to Manali in June for a group of 4')">🏔️ Manali Trek</button>
+      <button class="qs-btn" onclick="quickStart('Plan a 10-day Kerala backwaters and hill station trip for family with kids')">🌿 Kerala Family Trip</button>
+      <button class="qs-btn" onclick="quickStart('Plan a weekend trip from Nagpur to a nearby offbeat destination')">🗺️ Offbeat Weekend</button>
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-tip">💡 Tip: Ask follow-up questions to refine your itinerary</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="main">
+  <!-- HEADER -->
+  <header class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()" title="Toggle menu">☰</button>
+    <div class="topbar-center" id="topbarTitle">AI Trip Planner</div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="openExplore()" title="Explore Destinations">🌍</button>
+      <button class="icon-btn" id="saveBtn" onclick="saveCurrentTrip()" title="Save Trip" style="display:none">💾</button>
+      <button class="icon-btn" id="copyBtn" onclick="copyItinerary()" title="Copy Itinerary" style="display:none">📋</button>
+    </div>
+  </header>
+
+  <!-- WELCOME SCREEN -->
+  <div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-hero">
+      <div class="hero-badge">✦ AI-Powered</div>
+      <h1 class="hero-title">Where do you want<br><em>to go?</em></h1>
+      <p class="hero-sub">Tell me your dream destination — I'll plan every detail.<br>Itineraries, budgets, food, stays & hidden gems.</p>
+    </div>
+
+    <div class="feature-chips">
+      <div class="chip">🗓️ Day-by-day itinerary</div>
+      <div class="chip">💰 Budget in INR</div>
+      <div class="chip">🏨 Hotel suggestions</div>
+      <div class="chip">🍜 Local food guide</div>
+      <div class="chip">🚆 How to get there</div>
+      <div class="chip">🎒 Packing list</div>
+    </div>
+
+    <div class="starter-grid">
+      <button class="starter-card" onclick="quickStart('Plan a 5-day trip to Goa for 2 people in December with ₹30,000 budget')">
+        <span class="sc-emoji">🏖️</span>
+        <span class="sc-title">Beach Escape</span>
+        <span class="sc-sub">Goa, Kerala, Andaman</span>
+      </button>
+      <button class="starter-card" onclick="quickStart('Plan a 7-day Rajasthan heritage tour starting from Jaipur for a couple')">
+        <span class="sc-emoji">🏰</span>
+        <span class="sc-title">Heritage Trail</span>
+        <span class="sc-sub">Rajasthan, Hampi, Mysore</span>
+      </button>
+      <button class="starter-card" onclick="quickStart('Plan a 4-day adventure trekking trip to Manali in June for 4 friends')">
+        <span class="sc-emoji">🏔️</span>
+        <span class="sc-title">Mountain Adventure</span>
+        <span class="sc-sub">Manali, Spiti, Coorg</span>
+      </button>
+      <button class="starter-card" onclick="quickStart('Suggest an offbeat destination near Nagpur for a weekend trip')">
+        <span class="sc-emoji">🗺️</span>
+        <span class="sc-title">Offbeat Discovery</span>
+        <span class="sc-sub">Hidden gems of India</span>
+      </button>
+    </div>
+
+    <div class="welcome-input-wrap">
+      <input class="welcome-input" id="welcomeInput" placeholder="Tell me about your dream trip..." onkeydown="if(event.key==='Enter') sendFromWelcome()"/>
+      <button class="welcome-send" onclick="sendFromWelcome()">Plan My Trip →</button>
+    </div>
+  </div>
+
+  <!-- CHAT SCREEN -->
+  <div class="chat-screen" id="chatScreen" style="display:none">
+    <div class="chat-window" id="chatWindow"></div>
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="chatInput" placeholder="Ask anything about your trip..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()" id="sendBtn2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+      <div class="input-hints">
+        <button class="hint-btn" onclick="sendHint('Make it more budget-friendly')">💰 Budget-friendly</button>
+        <button class="hint-btn" onclick="sendHint('Add more adventure activities')">🧗 More adventure</button>
+        <button class="hint-btn" onclick="sendHint('Suggest luxury hotel alternatives')">🏨 Luxury options</button>
+        <button class="hint-btn" onclick="sendHint('Give me a detailed packing list')">🎒 Packing list</button>
+        <button class="hint-btn" onclick="sendHint('What is the best time to visit?')">📅 Best time</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- EXPLORE MODAL -->
+<div class="modal-overlay" id="exploreModal" style="display:none" onclick="closeExplore(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Explore Destinations</h2>
+      <button class="modal-close" onclick="closeExploreModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pref-row">
+        <input class="pref-input" id="prefInput" placeholder="What do you love? (e.g. beaches, history, food, trekking...)" onkeydown="if(event.key==='Enter') loadSuggestions()"/>
+        <button class="pref-btn" onclick="loadSuggestions()">Discover</button>
+      </div>
+      <div id="suggestionsGrid" class="suggestions-grid">
+        <div class="suggestions-placeholder">Enter your travel preferences above to discover perfect destinations ✨</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}" onerror="this.onerror=null;this.src='js/app.js';"></script>
+</body>
+</html>

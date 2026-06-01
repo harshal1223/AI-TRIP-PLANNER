@@ -1,4 +1,4 @@
-# AI-TRIP-PLANNER
+# Trip Planner (Wandr) — README
 
 This README is generated from `app.py` and documents the app's purpose, endpoints, setup, and usage based only on that file.
 
